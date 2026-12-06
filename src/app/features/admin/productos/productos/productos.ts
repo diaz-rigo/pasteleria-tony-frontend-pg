@@ -5,6 +5,7 @@ import { ProductosStore } from '../../../../store/productos/productos.store';
 import { ProductosService, FirmaCargaFoto } from '../../../../store/productos/productos.service';
 import { CategoriasStore } from '../../../../store/categorias/categorias.store';
 import { ProductoList } from '../producto-list/producto-list';
+import { CompartirProducto } from '../compartir-producto/compartir-producto';
 import { DatosFormularioProducto, ProductoForm } from '../producto-form/producto-form';
 import { FotoProducto, Producto } from '../../../../models/producto.model';
 import { LucideAlertTriangle, LucidePlus, LucideRefreshCw } from '@lucide/angular';
@@ -12,7 +13,7 @@ import { optimizarImagenSubida } from '../../../../shared/utils/cloudinary-image
 
 interface RespuestaCargaFoto { secure_url: string; }
 
-@Component({ selector: 'app-productos', imports: [ProductoList, ProductoForm, LucideAlertTriangle, LucidePlus, LucideRefreshCw], templateUrl: './productos.html', styleUrl: './productos.css' })
+@Component({ selector: 'app-productos', imports: [ProductoList, ProductoForm, CompartirProducto, LucideAlertTriangle, LucidePlus, LucideRefreshCw], templateUrl: './productos.html', styleUrl: './productos.css' })
 export class Productos implements OnInit {
   readonly productos = inject(ProductosStore);
   readonly categorias = inject(CategoriasStore);
@@ -21,6 +22,7 @@ export class Productos implements OnInit {
   mostrarFormulario = false;
   guardando = false;
   readonly vistaMovil = signal<'lista' | 'formulario'>('lista');
+  readonly productoCompartir = signal<Producto | null>(null);
   productoSeleccionado: Producto | null = null;
   categoriaSeleccionada = 0;
   subcategoriaSeleccionada?: number;
