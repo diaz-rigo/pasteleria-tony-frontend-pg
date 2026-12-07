@@ -31,9 +31,15 @@ export class CompartirProducto implements OnInit {
   get enlace(): string { return `${environment.apiUrl}/productos/share/${this.producto.id}?modo=contacto`; }
   get mensaje(): string {
     const precio = textoPrecio(this.producto);
-    const detalle = this.producto.sabor ? `Sabor ${this.producto.sabor}` : this.producto.descripcion?.trim().slice(0, 140);
-    return [`🎂 *${this.producto.nombre}*`, detalle, precio ? `💰 ${precio}` : null, '', `Pídelo o consulta disponibilidad aquí 👉 ${this.enlace}`]
-      .filter(linea => linea !== null && linea !== undefined).join('\n');
+    const descripcion = this.producto.descripcion?.trim();
+    return [
+      `🎂 *${this.producto.nombre}*`,
+      this.producto.sabor ? `_Sabor ${this.producto.sabor}_` : null,
+      descripcion ? `\n${descripcion}` : null,
+      precio ? `\n💰 ${precio}` : null,
+      '',
+      `Pídelo o consulta disponibilidad aquí 👉 ${this.enlace}`,
+    ].filter(linea => linea !== null).join('\n');
   }
   get urlWhatsApp(): string { return `https://wa.me/?text=${encodeURIComponent(this.mensaje)}`; }
   get urlFacebook(): string { return `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.enlace)}`; }

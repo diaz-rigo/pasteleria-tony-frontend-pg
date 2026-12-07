@@ -56,21 +56,23 @@ export async function generarTarjetaHistoria(datos: DatosTarjetaHistoria): Promi
   ctx.textBaseline = 'middle';
   dibujarEspaciado(ctx, datos.negocio.toUpperCase(), ANCHO / 2, 120, 6);
 
-  // Foto principal recortada en formato cuadrado.
+  // Foto principal; se acorta cuando hay descripción para dejarle espacio.
+  const descripcion = producto.descripcion?.replace(/\s+/g, ' ').trim() || '';
   const fotoY = 190; const fotoTam = ANCHO - MARGEN * 2;
+  const fotoAlto = descripcion ? 720 : fotoTam;
   ctx.save();
   ctx.shadowColor = 'rgba(48,37,31,.18)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
-  rectanguloRedondeado(ctx, MARGEN, fotoY, fotoTam, fotoTam, 48);
+  rectanguloRedondeado(ctx, MARGEN, fotoY, fotoTam, fotoAlto, 48);
   ctx.fillStyle = mezclar(colorAcento, .14);
   ctx.fill();
   ctx.restore();
   ctx.save();
-  rectanguloRedondeado(ctx, MARGEN, fotoY, fotoTam, fotoTam, 48);
+  rectanguloRedondeado(ctx, MARGEN, fotoY, fotoTam, fotoAlto, 48);
   ctx.clip();
-  if (imagen) dibujarCubriendo(ctx, imagen, MARGEN, fotoY, fotoTam, fotoTam);
+  if (imagen) dibujarCubriendo(ctx, imagen, MARGEN, fotoY, fotoTam, fotoAlto);
   else {
     ctx.fillStyle = colorAcento; ctx.font = `800 260px ${FUENTE}`;
-    ctx.fillText(producto.nombre.slice(0, 1).toUpperCase(), ANCHO / 2, fotoY + fotoTam / 2);
+    ctx.fillText(producto.nombre.slice(0, 1).toUpperCase(), ANCHO / 2, fotoY + fotoAlto / 2);
   }
   ctx.restore();
 
@@ -83,28 +85,36 @@ export async function generarTarjetaHistoria(datos: DatosTarjetaHistoria): Promi
   ctx.fillStyle = colorAcento; ctx.textAlign = 'left';
   ctx.fillText(etiqueta, MARGEN + 60, fotoY + 64);
 
-  // Nombre, detalle y precio.
-  let y = fotoY + fotoTam + 100;
+  // Nombre, sabor, descripción y precio.
+  const ctaY = ALTO - 270; const ctaAlto = 140;
+  const textoDePrecio = textoPrecio(producto);
+  let y = fotoY + fotoAlto + 100;
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#30251f';
-  ctx.font = `800 78px ${FUENTE}`;
-  for (const linea of envolver(ctx, producto.nombre, fotoTam, 2)) { ctx.fillText(linea, MARGEN, y); y += 88; }
+  ctx.font = `800 74px ${FUENTE}`;
+  for (const linea of envolver(ctx, producto.nombre, fotoTam, 2)) { ctx.fillText(linea, MARGEN, y); y += 84; }
 
-  const detalle = producto.sabor ? `Sabor ${producto.sabor}` : producto.descripcion?.trim();
-  if (detalle) {
-    ctx.fillStyle = '#786d65'; ctx.font = `500 38px ${FUENTE}`;
-    for (const linea of envolver(ctx, detalle, fotoTam, 2)) { ctx.fillText(linea, MARGEN, y); y += 50; }
+  if (producto.sabor) {
+    ctx.fillStyle = colorAcento; ctx.font = `700 36px ${FUENTE}`;
+    ctx.fillText(`Sabor ${producto.sabor}`, MARGEN, y - 8, fotoTam); y += 50;
   }
 
-  const textoDePrecio = textoPrecio(producto);
+  if (descripcion) {
+    const interlineado = 48;
+    const limite = ctaY - 50 - (textoDePrecio ? 100 : 0);
+    const maxLineas = Math.max(1, Math.floor((limite - y + 34) / interlineado));
+    ctx.fillStyle = '#5f544d'; ctx.font = `500 35px ${FUENTE}`;
+    y += 6;
+    for (const linea of envolver(ctx, descripcion, fotoTam, maxLineas)) { ctx.fillText(linea, MARGEN, y); y += interlineado; }
+  }
+
   if (textoDePrecio) {
-    y += 34;
-    ctx.fillStyle = colorAcento; ctx.font = `800 66px ${FUENTE}`;
+    y += 40;
+    ctx.fillStyle = colorAcento; ctx.font = `800 62px ${FUENTE}`;
     ctx.fillText(textoDePrecio, MARGEN, y);
   }
 
   // Llamado a la acción con el WhatsApp del negocio.
-  const ctaY = ALTO - 270; const ctaAlto = 140;
   ctx.fillStyle = colorAcento;
   rectanguloRedondeado(ctx, MARGEN, ctaY, fotoTam, ctaAlto, 70); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
