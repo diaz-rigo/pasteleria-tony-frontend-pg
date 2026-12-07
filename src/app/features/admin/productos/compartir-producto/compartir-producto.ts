@@ -1,14 +1,14 @@
 import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
-import { LucideCopy, LucideDownload, LucideLoader2, LucideMessageCircle, LucideShare2, LucideX } from '@lucide/angular';
+import { LucideCopy, LucideDownload, LucideLink, LucideLoader2, LucideMessageCircle, LucideShare2, LucideX } from '@lucide/angular';
 import { Producto } from '../../../../models/producto.model';
 import { ConfiguracionStore } from '../../../../store/configuracion/configuracion.store';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
 import { environment } from '../../../../../environments/environment';
-import { generarTarjetaHistoria, textoPrecio } from './tarjeta-historia';
+import { descripcionCorta, generarTarjetaHistoria, textoPrecio } from './tarjeta-historia';
 
 @Component({
   selector: 'app-compartir-producto',
-  imports: [LucideCopy, LucideDownload, LucideLoader2, LucideMessageCircle, LucideShare2, LucideX],
+  imports: [LucideCopy, LucideDownload, LucideLink, LucideLoader2, LucideMessageCircle, LucideShare2, LucideX],
   templateUrl: './compartir-producto.html',
   styleUrl: './compartir-producto.css',
   host: { '(document:keydown.escape)': 'cerrar.emit()' },
@@ -28,17 +28,19 @@ export class CompartirProducto implements OnInit {
   readonly negocio = computed(() => this.config.config()?.strCfgNombreNegocio?.trim() || 'Pastelería Tony');
   readonly telefono = computed(() => this.config.telefonos().find(t => t.blnTelPrincipal)?.strTelNumero || this.config.telefonos()[0]?.strTelNumero || null);
 
+  /** Enlace con vista previa (foto + nombre) para redes; redirige a la página del producto. */
   get enlace(): string { return `${environment.apiUrl}/productos/share/${this.producto.id}?modo=contacto`; }
+  /** Página pública del producto, legible para imprimirla en la imagen. */
+  get enlaceVisible(): string { return `${location.host}/producto/${this.producto.id}`; }
   get mensaje(): string {
     const precio = textoPrecio(this.producto);
-    const descripcion = this.producto.descripcion?.trim();
+    const descripcion = descripcionCorta(this.producto.descripcion);
     return [
-      `🎂 *${this.producto.nombre}*`,
-      this.producto.sabor ? `_Sabor ${this.producto.sabor}_` : null,
-      descripcion ? `\n${descripcion}` : null,
-      precio ? `\n💰 ${precio}` : null,
+      `🎂 *${this.producto.nombre}*${this.producto.sabor ? ` · _${this.producto.sabor}_` : ''}`,
+      descripcion || null,
+      precio ? `💰 ${precio}` : null,
       '',
-      `Pídelo o consulta disponibilidad aquí 👉 ${this.enlace}`,
+      `👉 Ver producto y pedir: ${this.enlace}`,
     ].filter(linea => linea !== null).join('\n');
   }
   get urlWhatsApp(): string { return `https://wa.me/?text=${encodeURIComponent(this.mensaje)}`; }
@@ -83,7 +85,7 @@ export class CompartirProducto implements OnInit {
         producto: this.producto,
         negocio: this.negocio(),
         telefono: this.telefono(),
-        sitio: location.host,
+        enlace: this.enlaceVisible,
         colorAcento: this.config.config()?.strCfgColorPrimario?.trim() || '#a64f36',
       });
       this.vistaPrevia.set(URL.createObjectURL(this.tarjeta));

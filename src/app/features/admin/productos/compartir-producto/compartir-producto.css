@@ -33,3 +33,8 @@
   .share-body { grid-template-columns:1fr; padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom)); }
   .share-preview { width:min(11rem,55%); justify-self:center; }
 }
+.share-link { display:flex; min-width:0; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:.85rem; background:var(--app-bg); padding:.35rem .35rem .35rem .8rem; color:var(--text-secondary); }
+.share-link > svg { flex:none; }
+.share-link input { min-width:0; flex:1; border:0; background:transparent; color:var(--text-primary); font-size:.78rem; outline:none; text-overflow:ellipsis; }
+.share-link .admin-btn { min-height:2.5rem; flex:none; }
+.share-group > .share-link + p { margin-top:0; }

@@ -6,7 +6,8 @@ export interface DatosTarjetaHistoria {
   producto: Producto;
   negocio: string;
   telefono: string | null;
-  sitio: string;
+  /** Enlace del producto sin protocolo, impreso al pie de la imagen. */
+  enlace: string;
   colorAcento: string;
 }
 
@@ -21,6 +22,17 @@ export function textoPrecio(producto: Producto): string | null {
   if (!precios.length) return null;
   const minimo = Math.min(...precios);
   return precios.length > 1 && precios.some(p => p !== minimo) ? `Desde ${precio.format(minimo)}` : precio.format(minimo);
+}
+
+/** Primera oración de la descripción, o un recorte en palabra completa si es muy larga. */
+export function descripcionCorta(descripcion: string | null | undefined, maximo = 140): string {
+  const texto = descripcion?.replace(/\s+/g, ' ').trim() || '';
+  if (!texto) return '';
+  const primeraOracion = texto.match(/^.+?[.!?¡](?=\s|$)/)?.[0] || texto;
+  if (primeraOracion.length <= maximo) return primeraOracion;
+  const corte = primeraOracion.slice(0, maximo);
+  const espacio = corte.lastIndexOf(' ');
+  return `${(espacio > maximo * .6 ? corte.slice(0, espacio) : corte).replace(/[\s,.;:]+$/, '')}…`;
 }
 
 export function telefonoLegible(telefono: string | null): string | null {
@@ -57,9 +69,9 @@ export async function generarTarjetaHistoria(datos: DatosTarjetaHistoria): Promi
   dibujarEspaciado(ctx, datos.negocio.toUpperCase(), ANCHO / 2, 120, 6);
 
   // Foto principal; se acorta cuando hay descripción para dejarle espacio.
-  const descripcion = producto.descripcion?.replace(/\s+/g, ' ').trim() || '';
+  const descripcion = descripcionCorta(producto.descripcion);
   const fotoY = 190; const fotoTam = ANCHO - MARGEN * 2;
-  const fotoAlto = descripcion ? 720 : fotoTam;
+  const fotoAlto = descripcion ? 800 : fotoTam;
   ctx.save();
   ctx.shadowColor = 'rgba(48,37,31,.18)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
   rectanguloRedondeado(ctx, MARGEN, fotoY, fotoTam, fotoAlto, 48);
@@ -102,7 +114,7 @@ export async function generarTarjetaHistoria(datos: DatosTarjetaHistoria): Promi
   if (descripcion) {
     const interlineado = 48;
     const limite = ctaY - 50 - (textoDePrecio ? 100 : 0);
-    const maxLineas = Math.max(1, Math.floor((limite - y + 34) / interlineado));
+    const maxLineas = Math.min(3, Math.max(1, Math.floor((limite - y + 34) / interlineado)));
     ctx.fillStyle = '#5f544d'; ctx.font = `500 35px ${FUENTE}`;
     y += 6;
     for (const linea of envolver(ctx, descripcion, fotoTam, maxLineas)) { ctx.fillText(linea, MARGEN, y); y += interlineado; }
@@ -124,7 +136,7 @@ export async function generarTarjetaHistoria(datos: DatosTarjetaHistoria): Promi
   if (telefono) { ctx.font = `600 36px ${FUENTE}`; ctx.fillText(telefono, ANCHO / 2, ctaY + 98); }
 
   ctx.fillStyle = '#786d65'; ctx.font = `600 30px ${FUENTE}`;
-  ctx.fillText(datos.sitio, ANCHO / 2, ALTO - 70);
+  ctx.fillText(`Ver producto: ${datos.enlace}`, ANCHO / 2, ALTO - 70, fotoTam);
 
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No se pudo generar la imagen')), 'image/jpeg', .92));
 }

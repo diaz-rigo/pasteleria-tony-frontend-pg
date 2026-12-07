@@ -43,6 +43,16 @@
           </a>
         </div>
 
+        <div class="share-group">
+          <h3>Enlace del producto</h3>
+          <div class="share-link">
+            <svg lucideLink [size]="16"></svg>
+            <input type="text" readonly [value]="enlace" aria-label="Enlace del producto" (focus)="$any($event.target).select()">
+            <button type="button" class="admin-btn admin-btn-primary" (click)="copiar(enlace, 'Enlace copiado.')"><svg lucideCopy [size]="16"></svg>Copiar</button>
+          </div>
+          <p>Pégalo en tus publicaciones: muestra la foto y el nombre, y abre la página del producto.</p>
+        </div>
+
         <div class="share-secondary">
           <button type="button" class="admin-btn admin-btn-secondary" (click)="copiar(mensaje, 'Mensaje copiado con el enlace.')"><svg lucideCopy [size]="16"></svg>Copiar mensaje</button>
           <button type="button" class="admin-btn admin-btn-secondary" (click)="descargar()" [disabled]="!vistaPrevia()"><svg lucideDownload [size]="16"></svg>Descargar imagen</button>
