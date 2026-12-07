@@ -1,35 +1,44 @@
+<ng-template #navegacion>
+  <p class="admin-nav-label">CATÁLOGOS</p>
+  <nav class="admin-nav">
+    <a routerLink="productos" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucidePackage [size]="18"></svg>Productos</a>
+    <a routerLink="categorias" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideTags [size]="18"></svg>Categorías</a>
+    <a routerLink="sabores" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideTags [size]="18"></svg>Sabores por categoría</a>
+  </nav>
+  <p class="admin-nav-label">OPERACIÓN</p>
+  <nav class="admin-nav">
+    <a routerLink="pedidos" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideShoppingBag [size]="18"></svg>Pedidos</a>
+    <a routerLink="galerias" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideImages [size]="18"></svg>Galerías</a>
+    <a routerLink="portafolios" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideBriefcaseBusiness [size]="18"></svg>Portafolios</a>
+  </nav>
+  <p class="admin-nav-label">CONFIGURACIÓN</p>
+  <nav class="admin-nav">
+    <a routerLink="usuarios" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideUsers [size]="18"></svg>Usuarios</a>
+    <a routerLink="configuracion" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideSettings [size]="18"></svg>Negocio</a>
+  </nav>
+  <div class="admin-sidebar-footer">
+    <a routerLink="/" class="admin-back-site" (click)="cerrarMenu()"><svg lucideArrowLeft [size]="16"></svg>Volver al sitio público</a>
+    @if (auth.usuario()?.strUsuEmail; as email) { <p class="admin-session-email" title="{{ email }}">{{ email }}</p> }
+    <button type="button" class="admin-logout" (click)="logout()"><svg lucideLogOut [size]="16"></svg>Cerrar sesión</button>
+  </div>
+</ng-template>
+
 <div class="admin-shell">
   <header class="admin-mobile-header">
     <button type="button" class="admin-menu-button" (click)="menuMovil.set(true)" aria-label="Abrir menú de administración" [attr.aria-expanded]="menuMovil()"><svg lucideMenu [size]="20"></svg></button>
-    <a routerLink="/admin" class="admin-brand"><span class="admin-brand-mark">T</span><span>Panel de gestión</span></a>
-    <a routerLink="/" class="admin-site-link"><svg lucideExternalLink [size]="14"></svg>Ver sitio</a>
+    <a routerLink="/admin" class="admin-brand"><span class="admin-brand-mark">T</span><span class="admin-brand-text"><small>Administración</small><strong>{{ seccionActual() }}</strong></span></a>
+    <a routerLink="/" class="admin-site-link" aria-label="Ver sitio público"><svg lucideExternalLink [size]="15"></svg><span>Ver sitio</span></a>
   </header>
   <aside class="admin-sidebar" aria-label="Navegación de administración">
     <a routerLink="/admin" class="admin-sidebar-brand"><span class="admin-brand-mark">T</span><span><strong>Pastelería Tony</strong><small>Administración</small></span></a>
-    <p class="admin-nav-label">CATÁLOGOS</p><nav class="admin-nav">
-      <a routerLink="productos" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucidePackage [size]="18"></svg>Productos</a>
-      <a routerLink="categorias" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideTags [size]="18"></svg>Categorías</a>
-      <a routerLink="sabores" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideTags [size]="18"></svg>Sabores por categoría</a>
-    </nav>
-    <p class="admin-nav-label">OPERACIÓN</p><nav class="admin-nav">
-      <a routerLink="pedidos" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideShoppingBag [size]="18"></svg>Pedidos</a>
-      <a routerLink="galerias" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideImages [size]="18"></svg>Galerías</a>
-      <a routerLink="portafolios" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideBriefcaseBusiness [size]="18"></svg>Portafolios</a>
-    </nav>
-    <p class="admin-nav-label">CONFIGURACIÓN</p><nav class="admin-nav">
-      <a routerLink="usuarios" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideUsers [size]="18"></svg>Usuarios</a>
-      <a routerLink="configuracion" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideSettings [size]="18"></svg>Negocio</a>
-    </nav>
-    <a routerLink="/" class="admin-back-site"><svg lucideArrowLeft [size]="16"></svg>Volver al sitio público</a>
+    <ng-container [ngTemplateOutlet]="navegacion" />
   </aside>
-  @if(menuMovil()){
-    <div class="admin-drawer-layer" role="dialog" aria-modal="true" aria-label="Menú de administración">
+  @if (menuMovil()) {
+    <div class="admin-drawer-layer" role="dialog" aria-modal="true" aria-label="Menú de administración" (keydown.escape)="cerrarMenu()">
       <button class="admin-drawer-backdrop" (click)="cerrarMenu()" aria-label="Cerrar menú"></button>
       <aside class="admin-drawer">
         <div class="admin-drawer-head"><span class="admin-sidebar-brand"><span class="admin-brand-mark">T</span><span><strong>Pastelería Tony</strong><small>Administración</small></span></span><button class="admin-menu-button" (click)="cerrarMenu()" aria-label="Cerrar menú"><svg lucideX [size]="19"></svg></button></div>
-        <p class="admin-nav-label">CATÁLOGOS</p><nav class="admin-nav"><a routerLink="productos" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucidePackage [size]="18"></svg>Productos</a><a routerLink="categorias" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideTags [size]="18"></svg>Categorías</a><a routerLink="sabores" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideTags [size]="18"></svg>Sabores por categoría</a></nav>
-        <p class="admin-nav-label">OPERACIÓN</p><nav class="admin-nav"><a routerLink="pedidos" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideShoppingBag [size]="18"></svg>Pedidos</a><a routerLink="galerias" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideImages [size]="18"></svg>Galerías</a><a routerLink="portafolios" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideBriefcaseBusiness [size]="18"></svg>Portafolios</a></nav>
-        <p class="admin-nav-label">CONFIGURACIÓN</p><nav class="admin-nav"><a routerLink="usuarios" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideUsers [size]="18"></svg>Usuarios</a><a routerLink="configuracion" routerLinkActive="admin-nav-active" (click)="cerrarMenu()"><svg lucideSettings [size]="18"></svg>Negocio</a></nav><a routerLink="/" class="admin-back-site" (click)="cerrarMenu()"><svg lucideArrowLeft [size]="16"></svg>Volver al sitio público</a>
+        <ng-container [ngTemplateOutlet]="navegacion" />
       </aside>
     </div>
   }
