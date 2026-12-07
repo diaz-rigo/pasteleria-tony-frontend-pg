@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/p/:id",
+      "destination": "https://pasteleria-tony-api.vercel.app/api/productos/share/:id"
+    }
+  ]
+}

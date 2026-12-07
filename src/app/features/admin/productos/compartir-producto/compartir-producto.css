@@ -38,3 +38,6 @@
 .share-link input { min-width:0; flex:1; border:0; background:transparent; color:var(--text-primary); font-size:.78rem; outline:none; text-overflow:ellipsis; }
 .share-link .admin-btn { min-height:2.5rem; flex:none; }
 .share-group > .share-link + p { margin-top:0; }
+.share-guide { display:grid; gap:.3rem; margin:0; border:1px solid #d6e4fb; border-radius:.85rem; background:#f2f7ff; padding:.75rem .95rem .75rem 2rem; color:var(--text-primary); font-size:.76rem; line-height:1.45; }
+.share-guide li::marker { color:#1877f2; font-weight:700; }
+.share-guide li:first-child { list-style:none; margin-left:-1.05rem; color:#1f7a3f; }

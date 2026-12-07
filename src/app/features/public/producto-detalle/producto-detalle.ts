@@ -8,7 +8,7 @@ import { ConfiguracionStore } from '../../../store/configuracion/configuracion.s
 import { ProductosStore } from '../../../store/productos/productos.store';
 import { CloudinaryImagePipe } from '../../../shared/pipes/cloudinary-image.pipe';
 import { Producto } from '../../../models/producto.model';
-import { environment } from '../../../../environments/environment';
+import { enlaceCompartirProducto } from '../../../shared/utils/enlace-producto.util';
 
 @Component({
   selector: 'app-producto-detalle',
@@ -36,5 +36,5 @@ export class ProductoDetalle implements OnInit {
     const mensaje = `Hola, me interesa ${nombre}. ¿Me pueden compartir las presentaciones disponibles, el precio y la disponibilidad?\n\nVi este producto en su catálogo: ${this.urlCompartirProducto()}`;
     return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(mensaje)}` : null;
   }
-  private urlCompartirProducto(): string { return `${environment.apiUrl}/productos/share/${this.productId()}?modo=contacto`; }
+  private urlCompartirProducto(): string { return enlaceCompartirProducto(this.productId()); }
 }

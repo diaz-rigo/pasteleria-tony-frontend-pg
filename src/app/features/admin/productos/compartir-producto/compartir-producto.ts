@@ -1,14 +1,14 @@
 import { Component, computed, DestroyRef, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
-import { LucideCopy, LucideDownload, LucideLink, LucideLoader2, LucideMessageCircle, LucideShare2, LucideX } from '@lucide/angular';
+import { LucideCopy, LucideDownload, LucideLink, LucideLoader2, LucideMessageCircle, LucideX } from '@lucide/angular';
 import { Producto } from '../../../../models/producto.model';
 import { ConfiguracionStore } from '../../../../store/configuracion/configuracion.store';
 import { ToastService } from '../../../../shared/components/toast/toast.service';
-import { environment } from '../../../../../environments/environment';
+import { enlaceCompartirProducto } from '../../../../shared/utils/enlace-producto.util';
 import { descripcionCorta, generarTarjetaHistoria, textoPrecio } from './tarjeta-historia';
 
 @Component({
   selector: 'app-compartir-producto',
-  imports: [LucideCopy, LucideDownload, LucideLink, LucideLoader2, LucideMessageCircle, LucideShare2, LucideX],
+  imports: [LucideCopy, LucideDownload, LucideLink, LucideLoader2, LucideMessageCircle, LucideX],
   templateUrl: './compartir-producto.html',
   styleUrl: './compartir-producto.css',
   host: { '(document:keydown.escape)': 'cerrar.emit()' },
@@ -23,15 +23,17 @@ export class CompartirProducto implements OnInit {
 
   readonly generando = signal(true);
   readonly vistaPrevia = signal<string | null>(null);
+  /** Muestra los pasos para pegar el enlace después de compartir a Facebook. */
+  readonly guiaFacebook = signal(false);
   private tarjeta: Blob | null = null;
 
   readonly negocio = computed(() => this.config.config()?.strCfgNombreNegocio?.trim() || 'Pastelería Tony');
   readonly telefono = computed(() => this.config.telefonos().find(t => t.blnTelPrincipal)?.strTelNumero || this.config.telefonos()[0]?.strTelNumero || null);
 
-  /** Enlace con vista previa (foto + nombre) para redes; redirige a la página del producto. */
-  get enlace(): string { return `${environment.apiUrl}/productos/share/${this.producto.id}?modo=contacto`; }
-  /** Página pública del producto, legible para imprimirla en la imagen. */
-  get enlaceVisible(): string { return `${location.host}/producto/${this.producto.id}`; }
+  /** Enlace corto con vista previa (foto + nombre) para redes; abre la página del producto. */
+  get enlace(): string { return enlaceCompartirProducto(this.producto.id); }
+  /** El mismo enlace sin protocolo, para imprimirlo en la imagen. */
+  get enlaceVisible(): string { return this.enlace.replace(/^https?:\/\//, ''); }
   get mensaje(): string {
     const precio = textoPrecio(this.producto);
     const descripcion = descripcionCorta(this.producto.descripcion);
@@ -54,15 +56,41 @@ export class CompartirProducto implements OnInit {
     void this.prepararTarjeta();
   }
 
-  async compartirImagen(): Promise<void> {
+  /** Estado de WhatsApp: la imagen viaja con el mensaje (y el enlace) como texto. */
+  async compartirEstadoWhatsApp(): Promise<void> {
     if (!this.tarjeta) return;
     if (!this.puedeCompartirArchivo) {
       this.descargar();
-      this.avisos.info('Imagen descargada. Súbela a tu estado de WhatsApp o historia de Facebook desde tu galería.');
+      await this.copiarEnSilencio(this.mensaje);
+      this.avisos.info('Imagen descargada y mensaje copiado. Súbela a tu estado y pega el texto.');
       return;
     }
-    try { await navigator.share({ files: [this.archivo()], text: this.mensaje }); }
+    await this.compartirArchivo(this.mensaje);
+  }
+
+  /**
+   * Historia de Facebook: Facebook no permite que una web agregue el sticker de enlace,
+   * así que copiamos el enlace antes de abrir el menú para que solo haya que pegarlo.
+   */
+  async compartirHistoriaFacebook(): Promise<void> {
+    if (!this.tarjeta) return;
+    const copiado = await this.copiarEnSilencio(this.enlace);
+    this.guiaFacebook.set(copiado);
+    if (!this.puedeCompartirArchivo) {
+      this.descargar();
+      this.avisos.info(copiado ? 'Imagen descargada y enlace copiado. Súbela como historia y agrega el sticker «Enlace».' : 'Imagen descargada. Súbela como historia.');
+      return;
+    }
+    await this.compartirArchivo();
+  }
+
+  private async compartirArchivo(texto?: string): Promise<void> {
+    try { await navigator.share(texto ? { files: [this.archivo()], text: texto } : { files: [this.archivo()] }); }
     catch (error) { if ((error as DOMException)?.name !== 'AbortError') this.avisos.error('No se pudo abrir el menú para compartir.'); }
+  }
+
+  private async copiarEnSilencio(texto: string): Promise<boolean> {
+    try { await navigator.clipboard.writeText(texto); return true; } catch { return false; }
   }
 
   descargar(): void {
